@@ -1,5 +1,5 @@
-import 'dart:async';
 import 'dart:io';
+import 'dart:ui' show PlatformDispatcher;
 
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -179,25 +179,13 @@ void main() {
     });
   }
 
-  for (final failure in <Object>[
-    const SocketException('Failed host lookup'),
-    TimeoutException('Region suggestion timed out'),
-    const FormatException('Invalid region response'),
-  ]) {
-    test(
-      'region lookup failure does not prevent finishing: $failure',
-      () async {
-        await setup.acceptPrivacy();
-        final suggested = await HttpOverrides.runZoned(
-          setup.suggestRegion,
-          createHttpClient: (_) => _FailingHttpClient(failure),
-        );
-        expect(suggested, isNull);
-        await setup.finish();
-        expect(await setup.currentStep(), SetupStep.complete);
-      },
+  test('region suggestion uses the local locale without network access', () async {
+    final suggested = await HttpOverrides.runZoned(
+      setup.suggestRegion,
+      createHttpClient: (_) => throw StateError('Unexpected HTTP client'),
     );
-  }
+    expect(suggested, PlatformDispatcher.instance.locale.countryCode);
+  });
 }
 
 class _TestSetup extends SetupService {
@@ -206,22 +194,4 @@ class _TestSetup extends SetupService {
         prepareLocal: () async {},
         readRegionCodes: () async => ['CN', 'RU'],
       );
-}
-
-class _FailingHttpClient implements HttpClient {
-  final Object failure;
-  _FailingHttpClient(this.failure);
-
-  @override
-  dynamic noSuchMethod(Invocation invocation) {
-    if (invocation.memberName == #getUrl) {
-      return Future<HttpClientRequest>.error(failure);
-    }
-    if (invocation.memberName == const Symbol('connectionTimeout=') ||
-        invocation.memberName == const Symbol('findProxy=') ||
-        invocation.memberName == #close) {
-      return null;
-    }
-    return super.noSuchMethod(invocation);
-  }
 }

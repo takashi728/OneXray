@@ -1,5 +1,5 @@
 import 'dart:convert';
-import 'dart:io';
+import 'dart:ui' show PlatformDispatcher;
 
 import 'package:onexray/core/errors/failure.dart';
 
@@ -143,32 +143,6 @@ class SetupService {
     return catalog.regionCodes;
   }
 
-  /// A Setup region lookup only. Do not persist the IP or response,
-  /// send app identifiers, or use the VPN's proxy/metrics endpoint.
-  Future<String?> suggestRegion() async {
-    final client = HttpClient()
-      ..connectionTimeout = const Duration(seconds: 5)
-      ..findProxy = (_) => 'DIRECT';
-    try {
-      final request = await client.getUrl(
-        Uri.https('ip-check-perf.radar.cloudflare.com', '/'),
-      );
-      final response = await request.close().timeout(
-        const Duration(seconds: 5),
-      );
-      if (response.statusCode != HttpStatus.ok) return null;
-      final bytes = <int>[];
-      await for (final chunk in response.timeout(const Duration(seconds: 5))) {
-        bytes.addAll(chunk);
-        if (bytes.length > 65536) return null;
-      }
-      final decoded = jsonDecode(utf8.decode(bytes));
-      final code = decoded is Map ? decoded['country'] : null;
-      return code is String ? code.toUpperCase() : null;
-    } on Exception {
-      return null;
-    } finally {
-      client.close(force: true);
-    }
-  }
+  Future<String?> suggestRegion() async =>
+      PlatformDispatcher.instance.locale.countryCode;
 }

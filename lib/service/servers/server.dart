@@ -188,7 +188,7 @@ class ServerAssetService {
     return ServerEditDraft(row, utf8.decode(base64Decode(row.data!)));
   }
 
-  /// A personal Raw is a separate asset, validated and limited by its editor.
+  /// A personal Raw is a separate asset, validated by its editor.
   Future<int> copyAsRaw(int id, {String? name}) async {
     final draft = await loadComplete(id);
     if (draft.original.providerGeoData != null) {

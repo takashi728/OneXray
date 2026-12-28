@@ -150,7 +150,7 @@
   已有 DNS 出站不删除，提供方的条件规则和非 DNS 目标不被 App 改写。源对象不变，其余入站/出站相对顺序、
   原业务规则、链式引用、balancer/observatory 和 domainStrategy 保留；配置有效性交由既有 libXray 流程验证。
   提供方缺少的 direct/block 补齐，已有同 tag 定义保留；缺少或为空的原始 outbounds 经导入验证后可列表展示和选择，
-  来源、资产与 JSON 可读取检查仍保留。Raw 只补实际需要的辅助出站；个人 Raw 配额与原图查看不互相混淆。
+  来源、资产与 JSON 可读取检查仍保留。Raw 只补实际需要的辅助出站；已有三份个人 Raw 时仍可新增、导入和复制。
   源对象不变，重复适配不重复插入；复制/分享只携带可移植结构，不固化本机 DNS、FD、运行端口、路径或网卡。
 - 缺失/null/空 `dns.servers` 与 hosts-only 配置运行时使用隧道 DNS，保留 DNS 对象其它字段；IPv6 关闭不添加 IPv6 resolver。
   显式非空服务器（含 localhost、DoH、FakeDNS）和错误类型不被替换；查询地址族仍遵循平台策略。

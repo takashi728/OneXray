@@ -408,7 +408,6 @@ class JsonConfigurationEditorController
         state.copyWith(
           diagnostic: JsonDiagnostic.fromError(failure),
           error: switch (failure.reason) {
-            'limit' => l10n.prototypeRawJsonLimit,
             'name' => l10n.validationNameRequired,
             'invalid' => l10n.validationJsonInvalid,
             _ => appFailureMessage(

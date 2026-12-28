@@ -84,10 +84,6 @@ class RawEditorService {
     final parsed = namedConfiguration(draft.name, draft.text);
     final text = parsed.text;
     final original = draft.original;
-    if (original == null &&
-        (await db.coreConfigDao.allRawRowsWithData).length >= 3) {
-      throw const RawEditorException('limit');
-    }
     final configuration = await coordinator.readForEditing();
     final runtime = coordinator.state.value.runtime;
     if (original != null) _checkRunningRaw(original, configuration);

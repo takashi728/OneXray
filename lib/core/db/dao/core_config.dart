@@ -127,13 +127,13 @@ class CoreConfigDao extends DatabaseAccessor<AppDatabase>
         0;
   }
 
-  /// Internal/complete-restore insertion. Does not enforce asset types or limits.
+  /// Internal/complete-restore insertion. Does not enforce asset types.
   /// Ordinary additions and imports must use [insertAssetRow]/[insertAssetRows].
   Future<int> insertRow(CoreConfigCompanion entry) async {
     return into(coreConfig).insert(entry);
   }
 
-  /// Internal/complete-restore batch; retained Raw rows may exceed the new limit.
+  /// Internal/complete-restore batch.
   Future<int> insertRows(List<CoreConfigCompanion> entries) async {
     if (entries.isEmpty) {
       return 0;
@@ -142,17 +142,15 @@ class CoreConfigDao extends DatabaseAccessor<AppDatabase>
     return entries.length;
   }
 
-  static const maxRawConfigs = 3;
-
   Future<int> insertAssetRow(CoreConfigCompanion entry) =>
       attachedDatabase.transaction(() async {
-        await _checkNewAssets([entry]);
+        _checkNewAssets([entry]);
         return insertRow((await _appendManualAssets([entry])).single);
       });
 
   Future<int> insertAssetRows(List<CoreConfigCompanion> entries) =>
       attachedDatabase.transaction(() async {
-        await _checkNewAssets(entries);
+        _checkNewAssets(entries);
         return insertRows(await _appendManualAssets(entries));
       });
 
@@ -190,8 +188,7 @@ class CoreConfigDao extends DatabaseAccessor<AppDatabase>
     ];
   }
 
-  Future<void> _checkNewAssets(List<CoreConfigCompanion> entries) async {
-    var addedRaw = 0;
+  void _checkNewAssets(List<CoreConfigCompanion> entries) {
     for (final entry in entries) {
       final type = entry.type.present ? entry.type.value : null;
       if (type != CoreConfigType.outbound.name &&
@@ -203,21 +200,6 @@ class CoreConfigDao extends DatabaseAccessor<AppDatabase>
           (!entry.subId.present || entry.subId.value <= 0)) {
         throw ArgumentError('Provider configurations require a subscription');
       }
-      if (type == CoreConfigType.raw.name) {
-        addedRaw += 1;
-      }
-    }
-    if (addedRaw == 0) {
-      return;
-    }
-    final count = coreConfig.id.count();
-    final row =
-        await (selectOnly(coreConfig)
-              ..addColumns([count])
-              ..where(coreConfig.type.equals(CoreConfigType.raw.name)))
-            .getSingle();
-    if (row.read(count)! + addedRaw > maxRawConfigs) {
-      throw StateError('At most three new Raw configurations are allowed');
     }
   }
 

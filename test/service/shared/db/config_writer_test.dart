@@ -42,15 +42,15 @@ void main() {
     },
   );
 
-  test('asset writer rolls back an entire mixed batch when the Raw limit is reached', () async {
+  test('asset writer rolls back an entire mixed batch on an invalid type', () async {
     await database.coreConfigDao.insertRows([_config('raw'), _config('raw')]);
     await expectLater(
       ConfigWriter.writeRowsInTransaction(database, [
         _config('raw'),
         _config('outbound'),
-        _config('raw'),
+        _config('invalid'),
       ], null),
-      throwsStateError,
+      throwsArgumentError,
     );
     expect(await database.coreConfigDao.allRawRowsWithData, hasLength(2));
     expect(

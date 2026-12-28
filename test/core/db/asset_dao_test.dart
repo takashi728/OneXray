@@ -253,36 +253,30 @@ void main() {
   );
 
   test(
-    'Raw additions enforce 0/2/3 limits atomically across mixed batches',
+    'Raw additions accept mixed batches and individual rows beyond three',
     () async {
       final dao = database.coreConfigDao;
-      expect(await dao.allRawRowsWithData, isEmpty);
-      expect(await dao.insertAssetRows([_config('raw'), _config('raw')]), 2);
-      await expectLater(
-        dao.insertAssetRows([
-          _config('outbound'),
-          _config('raw'),
-          _config('raw'),
-        ]),
-        throwsStateError,
-      );
-      expect(await dao.allRawRowsWithData, hasLength(2));
-      expect(await dao.allOutboundRowsWithDataBySubId(0), isEmpty);
-
+      await dao.insertAssetRows([_config('raw'), _config('raw')]);
+      await dao.insertAssetRows([
+        _config('outbound'),
+        _config('raw'),
+        _config('raw'),
+      ]);
+      expect(await dao.allOutboundRowsWithDataBySubId(0), hasLength(1));
       await dao.insertAssetRow(_config('raw'));
-      await expectLater(dao.insertAssetRow(_config('raw')), throwsStateError);
-      expect(await dao.allRawRowsWithData, hasLength(3));
+      expect(await dao.allRawRowsWithData, hasLength(5));
     },
   );
 
   test(
-    'restored excess Raw stays editable and deletable until additions fit',
+    'restored Raw configurations allow additions, edits and deletions',
     () async {
       final dao = database.coreConfigDao;
       await dao.insertRows(List.generate(4, (_) => _config('raw')));
       final restored = await dao.allRawRowsWithData;
       expect(restored, hasLength(4));
-      await expectLater(dao.insertAssetRow(_config('raw')), throwsStateError);
+      await dao.insertAssetRow(_config('raw'));
+      expect(await dao.allRawRowsWithData, hasLength(5));
       expect(
         await dao.updateRow(
           restored.first.copyWith(
@@ -294,15 +288,12 @@ void main() {
       );
       expect((await dao.searchRow(restored.first.id))!.data, 'ZWRpdA==');
       await dao.deleteRow(restored[3]);
-      await dao.deleteRow(restored[2]);
-      expect(await dao.allRawRowsWithData, hasLength(2));
-      await dao.insertAssetRow(_config('raw'));
-      expect(await dao.allRawRowsWithData, hasLength(3));
+      expect(await dao.allRawRowsWithData, hasLength(4));
     },
   );
 
   test(
-    'subscription configurations do not consume the manual Raw quota',
+    'subscription configurations stay separate from personal Raw',
     () async {
       final dao = database.coreConfigDao;
       await dao.insertAssetRows(List.generate(3, (_) => _config('raw')));
@@ -317,7 +308,6 @@ void main() {
           .firstWhere((row) => row.type == 'Remnawave');
       expect(await dao.updateRow(provider.copyWith(favorite: true)), isTrue);
       expect((await dao.searchRow(provider.id))!.favorite, isTrue);
-      await expectLater(dao.insertAssetRow(_config('raw')), throwsStateError);
       await expectLater(
         dao.insertAssetRow(_config('Remnawave')),
         throwsArgumentError,

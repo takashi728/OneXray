@@ -873,10 +873,6 @@
   "@prototypeRawAdditionalSettingsNotice": {
     "description": "Raw JSON editor guidance: user tunIn fields are preserved except for platform-managed settings."
   },
-  "prototypeRawJsonLimit": "You can save up to 3 Raw JSON configurations",
-  "@prototypeRawJsonLimit": {
-    "description": "Approved prototype copy: You can save up to 3 Raw JSON configurations"
-  },
   "prototypeReplaceEditorJson": "Replace the JSON currently in the editor?",
   "@prototypeReplaceEditorJson": {
     "description": "Approved prototype copy: Replace the JSON currently in the editor?"
@@ -2914,7 +2910,7 @@
   "providerChooseConfigurationHint": "Select a configuration from this subscription to connect.",
   "providerViewConfiguration": "View JSON",
   "providerCopyAsRaw": "Copy to personal Raw",
-  "providerCopyAsRawHint": "The copy can be edited, counts toward the 3 Raw limit, and is independent of subscription updates.",
+  "providerCopyAsRawHint": "The copy can be edited and is independent of subscription updates.",
   "providerRawCopySaved": "Personal Raw copy saved",
   "subscriptionPanelTitle": "Subscription panel",
   "subscriptionPanelGeneric": "Generic",

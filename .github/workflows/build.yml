@@ -628,7 +628,8 @@ jobs:
       - name: Install native Fastforge
         shell: bash
         run: |
-          curl -fsSL https://fastforge.dev/install.sh | sh
+          curl -fsSL --retry 4 https://fastforge.dev/install.sh -o "$RUNNER_TEMP/fastforge.sh"
+          sh "$RUNNER_TEMP/fastforge.sh"
           echo "$HOME/.local/bin" >> "$GITHUB_PATH"
 
       - name: Build

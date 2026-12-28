@@ -1,0 +1,49 @@
+name: Sync upstream
+on:
+  schedule:
+    - cron: '17 4 * * *'
+  workflow_dispatch:
+
+concurrency: sync-upstream
+permissions:
+  contents: write
+  actions: write
+
+jobs:
+  sync:
+    if: github.repository == 'takashi728/OneXray' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - name: Merge upstream and check the staged privacy build
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          release=$(gh api repos/YuanDevTeam/OneXray/releases/latest --jq .tag_name)
+          [[ "$release" =~ ^v[0-9]+(\.[0-9]+)+$ ]]
+          git fetch --no-tags https://github.com/YuanDevTeam/OneXray.git \
+            refs/heads/main:refs/remotes/upstream/main "refs/tags/$release:refs/tags/$release"
+          git merge-base --is-ancestor "$release" upstream/main
+          if git merge-base --is-ancestor upstream/main HEAD && [[ $(cat .github/upstream-release) == "$release" ]]; then
+            bash tool/privacy.sh --check
+            exit 0
+          fi
+          git merge --no-commit --no-ff upstream/main || git rev-parse --verify MERGE_HEAD
+          # Never import upstream CI permissions, publishing jobs or policy scripts.
+          git restore --source=HEAD --staged --worktree -- .github tool/privacy.sh
+          test -z "$(git ls-files -u)"
+          echo "$release" > .github/upstream-release
+          git add .github/upstream-release
+          bash tool/privacy.sh --apply
+          git diff --cached --check
+          git commit -m "chore(sync): merge upstream main and track $release"
+          git push origin HEAD:main
+          gh workflow run validate.yml --ref main
+          for target in linux android; do
+            gh workflow run build.yml --ref main -f target="$target"
+          done

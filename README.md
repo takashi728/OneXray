@@ -1,3 +1,18 @@
+## OneXray Unlimited · Linux and Android
+
+[Download fork builds](https://github.com/takashi728/OneXray/actions/workflows/build.yml) from the artifacts of successful runs. Store links below lead to the upstream app.
+The standalone Android APK uses a temporary signing key. Export a backup before switching builds. A different signing key prevents an in-place update.
+
+- Save, import or copy more than three RAW JSON profiles. Custom routing limits still apply.
+- Startup skips app update checks and automatic node measurements. Subscription and geodata downloads default to manual. Existing explicit settings are preserved. Android cloud backup is disabled.
+- Manual update checks still point upstream. Manual probes, connection routing, provider requests and any enabled sync features can generate traffic. HWID remains opt-in.
+
+[Daily sync](.github/workflows/sync.yml) checks upstream main and its latest stable release at 04:17 UTC. It preserves fork CI, reapplies matching patches and stops on merge conflicts, unexpected release ancestry or known tracker signatures. After a successful update it starts validation and Linux and Android builds. Check Actions for failures. The scan cannot detect every possible tracker.
+
+Run `bash tool/privacy.sh --check` to scan the Git index. In a full fork clone, `bash tool/privacy.sh --apply` stages matching RAW and privacy patches and runs the same checks. Review the staged diff before committing.
+
+---
+
 <p align="center">
   <img src="./assets/logo.png" width="96" alt="OneXray logo">
 </p>

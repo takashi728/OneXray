@@ -41,6 +41,11 @@ final class PlatformPolicy {
       _defaults,
       Map.of(value)..remove('xrayOutboundInterfaceName'),
     );
+    if (Platform.isLinux &&
+        Platform.resolvedExecutable.endsWith('/OneXray-Unlimited') &&
+        !value.containsKey('captureMode')) {
+      policy['captureMode'] = 'proxy';
+    }
     if (!CaptureMode.values.any((mode) => mode.name == policy['captureMode'])) {
       throw const FormatException('Invalid desktop capture mode');
     }

@@ -635,6 +635,16 @@ jobs:
       - name: Build
         run: uv run --project build_scripts python build_scripts/main.py OneXray linux
 
+      - name: Package portable Linux app
+        run: tool/portable-linux.sh ../output/OneXray-linux-*.zip ../output/OneXray-Unlimited.tar.xz
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: OneXray-Unlimited-linux-${{ matrix.arch }}
+          path: output/OneXray-Unlimited.tar.xz
+          compression-level: 0
+          if-no-files-found: error
+
       - name: Upload artifact
         uses: actions/upload-artifact@v7
         with:

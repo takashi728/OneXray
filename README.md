@@ -3,6 +3,8 @@
 [Download fork builds](https://github.com/takashi728/OneXray/actions/workflows/build.yml) from the artifacts of successful runs. Store links below lead to the upstream app.
 The standalone Android APK uses a temporary signing key. Export a backup before switching builds. A different signing key prevents an in-place update.
 
+- On Linux extract the portable tar.xz and launch `OneXray-Unlimited`. Its profiles live under `~/.local/share/OneXray-Unlimited`. Local Proxy uses the bundled core. TUN can reuse the system-installed `/opt/OneXray/OneXrayCore` with its existing network capabilities. Quit the original before connecting because the TUN process monitor matches by name.
+- Setup uses the system locale for its region suggestion without a remote IP lookup.
 - Save, import or copy more than three RAW JSON profiles. Custom routing limits still apply.
 - Startup skips app update checks and automatic node measurements. Subscription and geodata downloads default to manual. Existing explicit settings are preserved. Android cloud backup is disabled.
 - Manual update checks still point upstream. Manual probes, connection routing, provider requests and any enabled sync features can generate traffic. HWID remains opt-in.

@@ -6,7 +6,7 @@ case ${1:---check} in
   --apply)
     git diff --quiet || { echo "Unstaged changes present." >&2; exit 1; }
     # Reapply only hunks whose complete original file patch still fits.
-    for patch in b8794daa1b105847f08b24df40f066e96afd3729 f7c643a216cbc753771ae48491cc145c51c9d562; do
+    for patch in b8794daa1b105847f08b24df40f066e96afd3729 f7c643a216cbc753771ae48491cc145c51c9d562 39bcae82af7b77799c4ed298eccd8a03e0c6ce8d; do
       git cat-file -e "$patch^{commit}"
       while IFS= read -r file; do
         if git diff "$patch^" "$patch" -- "$file" | git apply --index --check 2>/dev/null; then
@@ -34,5 +34,5 @@ reject() {
     [[ $? == 1 ]] || exit 1
   fi
 }
-reject 'maxRawConfigs|prototypeRawJsonLimit|RawEditorException\(.limit.|allRawRowsWithData.*length *>=|\.startAutomatic\(|\.shouldRunAutomaticCheck\(' lib
+reject 'ip-check-perf|suggestRegion.*HttpClient|maxRawConfigs|prototypeRawJsonLimit|RawEditorException\(.limit.|allRawRowsWithData.*length *>=|\.startAutomatic\(|\.shouldRunAutomaticCheck\(' lib
 reject 'firebase[-_.:]?(analytics|crashlytics)|sentry[-_.:]|appcenter[-_.:]|posthog|mixpanel|amplitude[-_.:]|appsflyer|com.google.android.gms.permission.AD_ID|facebook[-_.:]sdk|umeng|bugsnag|adjust_sdk|flurry|segment_analytics' lib android linux pubspec.yaml pubspec.lock

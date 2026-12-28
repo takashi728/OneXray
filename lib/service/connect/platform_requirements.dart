@@ -26,7 +26,7 @@ final class ConnectionPlatformRequirements {
     }
     if (platform != ConnectionPlatform.linux) return;
 
-    final file = File(LinuxFfiApi().corePath);
+    final file = File(LinuxFfiApi().tunCorePath);
     if (!await file.exists() ||
         ((await file.stat()).mode & 0x49) == 0 ||
         !await File('/dev/net/tun').exists()) {

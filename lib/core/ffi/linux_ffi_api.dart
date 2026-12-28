@@ -167,7 +167,7 @@ class LinuxFfiApi extends BaseFfiApi {
         errorFile: errorFile.path,
       );
       await clearRuntimeLogs();
-      final process = await _startProcess(corePath, arguments);
+      final process = await _startProcess(tunCorePath, arguments);
       _coreProcess = process;
       _bindProcess(process);
       unawaited(_monitor.waitForExit(process.pid));
@@ -268,6 +268,16 @@ class LinuxFfiApi extends BaseFfiApi {
       throw const FormatException('Invalid Core PID returned by pgrep');
     }
     return pids;
+  }
+
+  // Archives cannot preserve Linux capabilities. Only TUN needs the installed helper.
+  String get tunCorePath {
+    const installed = '/opt/OneXray/OneXrayCore';
+    if (Platform.resolvedExecutable.endsWith('/OneXray-Unlimited') &&
+        File(installed).existsSync()) {
+      return installed;
+    }
+    return corePath;
   }
 
   String get corePath {

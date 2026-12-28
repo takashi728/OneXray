@@ -25,7 +25,9 @@ static void my_application_activate(GApplication* application) {
   GtkWindow* window =
       GTK_WINDOW(gtk_application_window_new(GTK_APPLICATION(application)));
 
-  gtk_window_set_title(window, "OneXray");
+  gtk_window_set_title(window, g_str_equal(g_get_prgname(), "OneXray-Unlimited")
+                                   ? "OneXray-Unlimited"
+                                   : "OneXray");
 
   gtk_window_set_default_size(window, 1280, 720);
 

@@ -73,6 +73,77 @@ ConnectionRuntime _runtime({bool proxy = true}) {
 }
 
 void main() {
+  final socks = <String, dynamic>{
+    'tag': 'socks-in',
+    'listen': '127.0.0.1',
+    'protocol': 'socks',
+    'port': 10808,
+    'settings': {'udp': true},
+  };
+  final http = {...socks, 'tag': 'http-in', 'protocol': 'http', 'port': 10809}
+    ..remove('settings');
+  final rawPair = <String, dynamic>{
+    'inbounds': [socks, http],
+    'outbounds': [
+      {'tag': 'exit', 'protocol': 'freedom'},
+    ],
+    'routing': {
+      'rules': [
+        {
+          'inboundTag': ['socks-in', 'http-in'],
+          'outboundTag': 'exit',
+        },
+      ],
+    },
+  };
+
+  test('Linux preserves RAW listeners across proxy and TUN switches', () {
+    final original = jsonEncode(rawPair);
+    for (final proxy in [true, false, true]) {
+      final options = _options(ConnectionPlatform.linux, proxy: proxy);
+      final compiled = ConnectionCompiler.compile(
+        settings: ConnectionSettings(expert: true),
+        entries: [],
+        raw: rawPair,
+        regions: const RegionCatalog.empty(),
+        options: options,
+      ).config;
+      final listeners = compiled['inbounds'] as List;
+      expect(listeners.skip(proxy ? 0 : 1), [socks, http]);
+      if (!proxy) expect(listeners.first['protocol'], 'tun');
+      expect(
+        compiled['routing']['rules'].last,
+        rawPair['routing']['rules'].single,
+      );
+      expect(
+        ConnectionCompiler.rawSemanticJson(rawPair, options)['inbounds'],
+        listeners,
+      );
+      expect(jsonEncode(rawPair), original);
+    }
+  });
+
+  test('RAW cannot substitute incompatible listeners or claim metrics', () {
+    for (final listener in [
+      {...socks, 'listen': '0.0.0.0'},
+      {...socks, 'protocol': 'http'},
+      {
+        ...socks,
+        'settings': {'auth': 'password'},
+      },
+      {...socks, 'port': '10808-10809'},
+      {...socks, 'port': 18081},
+    ]) {
+      expect(
+        () => ConnectionCompiler.rawSemanticJson({
+          ...rawPair,
+          'inbounds': [listener],
+        }, _options(ConnectionPlatform.linux)),
+        throwsFormatException,
+      );
+    }
+  });
+
   for (final platform in [
     ConnectionPlatform.macos,
     ConnectionPlatform.windows,

@@ -239,7 +239,7 @@ class ConnectionCompiler {
     RuntimeOptions options,
   ) {
     final value = JsonTool.copyMap(source)..remove('name');
-    return _fullRuntimeMap(VpnConfigAdapter.adapt(value), options);
+    return _fullRuntimeMap(value, options, personalRaw: true);
   }
 
   static const dnsProxy = RoutingDns.proxyTag;
@@ -347,7 +347,7 @@ class ConnectionCompiler {
           'Raw configuration is required without normal nodes',
         );
       }
-      config = _fullRuntimeMap(VpnConfigAdapter.adapt(raw), options);
+      config = _fullRuntimeMap(raw, options, personalRaw: true);
     } else {
       final maxEntries = settings.requiredEntries(
         customEntryCount: custom?.entryCount,
@@ -738,22 +738,49 @@ class ConnectionCompiler {
     statsOutboundDownlink: false,
   );
 
+  // The host checks a no-auth SOCKS5 handshake on IPv4 loopback before use.
+  static bool _canReuseRawProxy(Map<String, dynamic> source, int port) {
+    final inbounds = _objects(source, 'inbounds');
+    if (inbounds.any((entry) => entry['tag'] == 'tunIn')) return false;
+    final listener = inbounds
+        .where((entry) => portIncludes(entry['port'], port))
+        .singleOrNull;
+    if (listener == null ||
+        listener['listen'] != '127.0.0.1' ||
+        listener['protocol'] != 'socks' ||
+        '${listener['port']}' != '$port') {
+      return false;
+    }
+    final settings = listener['settings'];
+    return settings == null ||
+        (settings is Map && (settings['auth'] ?? 'noauth') == 'noauth');
+  }
+
   static Map<String, dynamic> _fullRuntimeMap(
     Map<String, dynamic> source,
-    RuntimeOptions options,
-  ) => _rawRuntimeMap(
-    VpnConfigAdapter.withDefaultDns(
-      source,
-      ipv4Address: options.tunDnsIpv4Address,
-      ipv6Address: options.ipv6 ? options.tunDnsIpv6Address : null,
-    ),
-    options,
-  );
+    RuntimeOptions options, {
+    bool personalRaw = false,
+  }) {
+    final reuseRawProxy =
+        personalRaw &&
+        options.proxyMode &&
+        _canReuseRawProxy(source, options.socksPort);
+    return _rawRuntimeMap(
+      VpnConfigAdapter.withDefaultDns(
+        personalRaw && !reuseRawProxy ? VpnConfigAdapter.adapt(source) : source,
+        ipv4Address: options.tunDnsIpv4Address,
+        ipv6Address: options.ipv6 ? options.tunDnsIpv6Address : null,
+      ),
+      options,
+      reuseRawProxy: reuseRawProxy,
+    );
+  }
 
   static Map<String, dynamic> _rawRuntimeMap(
     Map<String, dynamic> source,
     RuntimeOptions options, {
     bool includeLanProxy = false,
+    bool reuseRawProxy = false,
   }) {
     final config = JsonTool.copyMap(source);
     validateLocalDnsNetworkPolicy(
@@ -774,11 +801,16 @@ class ConnectionCompiler {
       if (inbound['protocol'] == 'tun') {
         throw const FormatException('Use the App-managed tunIn tunnel');
       }
-      if (portIncludes(inbound['port'], options.metricsPort) ||
-          (options.usesSocksInbound &&
-              portIncludes(inbound['port'], options.socksPort))) {
-        throw const FormatException(
-          'Raw inbound conflicts with an App-managed port',
+      if (portIncludes(inbound['port'], options.metricsPort)) {
+        throw FormatException(
+          'Raw inbound conflicts with metrics port ${options.metricsPort}',
+        );
+      }
+      if (!reuseRawProxy &&
+          options.usesSocksInbound &&
+          portIncludes(inbound['port'], options.socksPort)) {
+        throw FormatException(
+          'Raw inbound is incompatible with the local SOCKS proxy on port ${options.socksPort}',
         );
       }
     }
@@ -791,7 +823,7 @@ class ConnectionCompiler {
       fakeDns: FakeDns.usedByRaw(config),
     ).toJson();
     if (managed.isEmpty) {
-      inbounds.insert(0, generated);
+      if (!reuseRawProxy) inbounds.insert(0, generated);
     } else {
       final inbound = managed.single;
       if (options.usesSocksInbound) {

@@ -42,22 +42,25 @@ void main() {
     },
   );
 
-  test('asset writer rolls back an entire mixed batch on an invalid type', () async {
-    await database.coreConfigDao.insertRows([_config('raw'), _config('raw')]);
-    await expectLater(
-      ConfigWriter.writeRowsInTransaction(database, [
-        _config('raw'),
-        _config('outbound'),
-        _config('invalid'),
-      ], null),
-      throwsArgumentError,
-    );
-    expect(await database.coreConfigDao.allRawRowsWithData, hasLength(2));
-    expect(
-      await database.coreConfigDao.allOutboundRowsWithDataBySubId(0),
-      isEmpty,
-    );
-  });
+  test(
+    'asset writer rolls back an entire mixed batch on an invalid type',
+    () async {
+      await database.coreConfigDao.insertRows([_config('raw'), _config('raw')]);
+      await expectLater(
+        ConfigWriter.writeRowsInTransaction(database, [
+          _config('raw'),
+          _config('outbound'),
+          _config('invalid'),
+        ], null),
+        throwsArgumentError,
+      );
+      expect(await database.coreConfigDao.allRawRowsWithData, hasLength(2));
+      expect(
+        await database.coreConfigDao.allOutboundRowsWithDataBySubId(0),
+        isEmpty,
+      );
+    },
+  );
 }
 
 CoreConfigCompanion _config(String type) => CoreConfigCompanion.insert(

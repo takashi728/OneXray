@@ -179,13 +179,16 @@ void main() {
     });
   }
 
-  test('region suggestion uses the local locale without network access', () async {
-    final suggested = await HttpOverrides.runZoned(
-      setup.suggestRegion,
-      createHttpClient: (_) => throw StateError('Unexpected HTTP client'),
-    );
-    expect(suggested, PlatformDispatcher.instance.locale.countryCode);
-  });
+  test(
+    'region suggestion uses the local locale without network access',
+    () async {
+      final suggested = await HttpOverrides.runZoned(
+        setup.suggestRegion,
+        createHttpClient: (_) => throw StateError('Unexpected HTTP client'),
+      );
+      expect(suggested, PlatformDispatcher.instance.locale.countryCode);
+    },
+  );
 }
 
 class _TestSetup extends SetupService {

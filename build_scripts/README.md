@@ -118,7 +118,7 @@ PowerShell uses `$env:BUILD_NUMBER = "1"`; the build command is otherwise the sa
 | `ios` | IPA and TestFlight upload. |
 | `macos` | Mac App Store package and App Store Connect upload. |
 | `macos_se` | Developer ID signed, notarized universal ZIP. |
-| `android` | Play internal draft AAB upload and universal APK download. |
+| `android` | The Android CI job sets `ONEXRAY_APK_ONLY=true` to build an APK without Play access. Without a configured keystore, Gradle signs with a temporary debug key. The original local build command without this variable still deploys to Play. |
 | `windows` | EXE + ZIP, or MSIX with `--windows-mode msix`. |
 | `linux` | ZIP + DEB + RPM + pacman (`.pkg.tar.zst`) for the host architecture. |
 

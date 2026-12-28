@@ -101,6 +101,22 @@ class BuilderTest(unittest.TestCase):
                     )
                 self.assertEqual(self.pubspec.read_bytes(), self.original)
 
+    def test_apk_only_skips_play_deployment(self):
+        apk = self.root / "build/app/outputs/flutter-apk/app-release.apk"
+        apk.parent.mkdir(parents=True)
+        apk.write_bytes(b"local apk")
+        with (
+            mock.patch.dict(os.environ, {"ONEXRAY_APK_ONLY": "true"}),
+            mock.patch.object(Builder, "build_core"),
+            mock.patch("app.flutter.run_command"),
+            mock.patch("app.android.run_command") as command,
+        ):
+            build("OneXray", "android", str(self.root / "build_scripts"))
+            command.assert_called_once()
+            self.assertEqual(command.call_args.args[0][1:3], ["build", "apk"])
+            output = self.workspace / "output/OneXray-android-universal.apk"
+            self.assertEqual(output.read_bytes(), apk.read_bytes())
+
     def test_core_build_copies_native_library_binary_and_complete_geodata(self):
         for system in ("windows", "linux", "macos"):
             with self.subTest(system=system):

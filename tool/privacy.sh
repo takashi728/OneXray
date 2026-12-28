@@ -6,7 +6,10 @@ case ${1:---check} in
   --apply)
     git diff --quiet || { echo "Unstaged changes present." >&2; exit 1; }
     # Reapply only hunks whose complete original file patch still fits.
-    for patch in b8794daa1b105847f08b24df40f066e96afd3729 f7c643a216cbc753771ae48491cc145c51c9d562 39bcae82af7b77799c4ed298eccd8a03e0c6ce8d; do
+    for patch in b8794daa1b105847f08b24df40f066e96afd3729 \
+      f7c643a216cbc753771ae48491cc145c51c9d562 \
+      39bcae82af7b77799c4ed298eccd8a03e0c6ce8d \
+      b94b95879945fdf0bb7c71be90a8a3a244579577; do
       git cat-file -e "$patch^{commit}"
       while IFS= read -r file; do
         if git diff "$patch^" "$patch" -- "$file" | git apply --index --check 2>/dev/null; then

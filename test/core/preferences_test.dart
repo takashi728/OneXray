@@ -13,6 +13,13 @@ void main() {
   setUpAll(() => SharedPreferencesAsyncPlatform.instance = storage);
   setUp(() async => SharedPreferencesAsync().clear());
 
+  test('background downloads require opt-in on a fresh install', () async {
+    final updates = AutoUpdateState();
+    await updates.readFromPreferences();
+    expect(updates.subscriptionEnabled, isFalse);
+    expect(updates.geoDataEnable, isFalse);
+  });
+
   test(
     'server display order persists independently and clears with local data',
     () async {

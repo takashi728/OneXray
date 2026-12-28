@@ -10,6 +10,7 @@ class AndroidNetworkPolicyTest(unittest.TestCase):
         manifest = ElementTree.parse(android / "app/src/main/AndroidManifest.xml")
         application = manifest.getroot().find("application")
         self.assertIsNotNone(application)
+        self.assertEqual(application.get(namespace + "allowBackup"), "false")
         self.assertNotEqual(application.get(namespace + "usesCleartextTraffic"), "true")
         resource = application.get(namespace + "networkSecurityConfig")
         self.assertEqual(resource, "@xml/network_security_config")

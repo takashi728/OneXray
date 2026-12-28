@@ -40,10 +40,10 @@ enum AutoUpdateInterval {
 }
 
 class AutoUpdateState {
-  var subscriptionEnabled = true;
+  var subscriptionEnabled = false;
   var subscriptionInterval = AutoUpdateInterval.threeDays;
   var useServerSubscriptionInterval = true;
-  var geoDataEnable = true;
+  var geoDataEnable = false;
   var geoDataInterval = AutoUpdateInterval.threeDays;
 
   Future<void> readFromPreferences() async {

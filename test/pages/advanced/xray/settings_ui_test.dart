@@ -375,6 +375,8 @@ void main() {
 
     final l = AppLocalizations.of(tester.element(find.byType(AutoUpdatePage)))!;
     final automatic = find.text(l.xrayAutomaticSubscriptionUpdates);
+    await tester.tap(automatic);
+    await tester.pumpAndSettle();
     final interval = find.byKey(const ValueKey('subscription-update-interval'));
     final toggle = find.descendant(
       of: find.byKey(const ValueKey('use-server-subscription-interval')),
@@ -431,7 +433,7 @@ void main() {
   testWidgets('backup does not enable the disabled Geodata interval', (
     tester,
   ) async {
-    final updates = AutoUpdateState()..geoDataEnable = false;
+    final updates = AutoUpdateState()..subscriptionEnabled = true;
     await updates.saveToPreferences();
     await PreferencesKey().saveAutomaticBackup(true);
     await tester.pumpWidget(app(const AutoUpdatePage()));

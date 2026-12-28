@@ -11,7 +11,6 @@ import 'package:onexray/service/settings/app_update/service.dart';
 import 'package:onexray/service/advanced/xray/data_update/scheduler.dart';
 import 'package:onexray/service/connect/coordinator.dart';
 import 'package:onexray/service/connect/platform_requirements.dart';
-import 'package:onexray/service/shared/event_bus/service.dart';
 import 'package:onexray/service/advanced/xray/geodata/service.dart';
 import 'package:onexray/service/advanced/local_api/service.dart';
 import 'package:onexray/service/launch/storage_preparation.dart';
@@ -19,7 +18,6 @@ import 'package:onexray/service/shared/menu/short_cut/service.dart';
 import 'package:onexray/service/shared/menu/tray/service.dart';
 import 'package:onexray/service/shared/menu/window/service.dart';
 import 'package:onexray/service/shared/notification/service.dart';
-import 'package:onexray/service/shared/ping/service.dart';
 import 'package:onexray/service/shared/share/service.dart';
 import 'package:onexray/service/shared/apple_widget/service.dart';
 import 'package:onexray/service/advanced/tunnel/android/automation/service.dart';
@@ -99,30 +97,6 @@ abstract final class ServiceManager {
     );
     _initialized = true;
     await _runInit('LocalApiService', LocalApiService.instance.start);
-    PingService().startAutomatic();
-    unawaited(_checkUpdate());
-  }
-
-  static Future<void> _checkUpdate() async {
-    try {
-      final service = AppUpdateService();
-      if (!await service.shouldRunAutomaticCheck()) return;
-      await service.recordAutomaticCheck();
-      final result = await service.checkForUpdate();
-      if (result.status == AppUpdateCheckStatus.upToDate) {
-        AppEventBus.instance.updateAppUpdateSession(null);
-      } else if (result.updateInfo case final update?) {
-        if (!await service.shouldShowAutomaticReminder(update)) {
-          AppEventBus.instance.updateAppUpdateSession(null);
-        } else if (update.supportsInAppUpdate) {
-          unawaited(service.prepareUpdateInBackground(update));
-        } else {
-          AppEventBus.instance.updateAppUpdateInfo(update);
-        }
-      }
-    } catch (_) {
-      /* Update checks never block connection readiness. */
-    }
   }
 
   static Future<void> _runInit(
@@ -138,7 +112,6 @@ abstract final class ServiceManager {
 
   static void serviceDispose() {
     unawaited(LocalApiService.instance.stop());
-    PingService().stopAutomatic();
     _initFuture = null;
     _initialized = false;
     TrayService().dispose();
